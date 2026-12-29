@@ -1,284 +1,284 @@
-# GTA SA Parked Vehicles Persistent Streamer
+# Streamer persistente de veículos estacionados do GTA SA
 
-A CLEO Redux script (`car_exit_logger[fs].sa.js`) for Grand Theft Auto: San Andreas. The system automatically records, saves, and streams back every vehicle exited by the player, retaining location, orientation, colors, visual damage, popped tires, tuning upgrades, paintjobs, health, and custom license plates across game sessions and reloads.
-
----
-
-## Features
-
-- **Automatic Exit Persistence**: Automatically saves vehicle state when the player exits a vehicle and stops moving.
-- **License Plate Tagging**: Automatically tags saved/parked vehicles with a custom license plate (e.g., `PARKED`, `GARAGE`) to easily identify stored vehicles in-game.
-- **Dynamic Distance-Based Streaming**: Spawns and despawns vehicles within a configurable radius around the player (`streamRadius`) without exceeding memory limits (`maxStreamed`).
-- **State Auto-Update**: Detects when a parked vehicle is moved or damaged while stationary, dynamically updating its entry in disk storage.
-- **Vehicle Reclaim System**: When the player re-enters a persistent parked vehicle, its record is claimed and removed from disk so it becomes a standard player vehicle again.
-- **Interactive F6 Management Menu**: On-screen GUI to list parked vehicles, teleport to any vehicle, repair, unlock, or clear persistent records.
-- **Hot-Reload Support (F7)**: Reload configuration settings and re-stream all parked vehicles instantly in-game without restarting.
-- **Built-in `PACKER` Cheat**: Type `PACKER` on the keyboard to spawn a Packer (model 443) utility truck positioned 2 meters in front of CJ.
-- **Zero Hardcoded Model Lists**: Dynamically classifies vehicle types (boats, aircraft, bikes, automobiles) via native GTA SA engine opcodes (`IsThisModelABoat`, `IsThisModelAHeli`, `IsThisModelAPlane`, `IsThisModelACar`), fully supporting custom modded and add-on vehicle models without script modification.
+Um script CLEO Redux ( `car_exit_logger[fs].sa.js` ) para Grand Theft Auto: San Andreas. O sistema registra, salva e transmite automaticamente todos os veículos que o jogador sai, mantendo localização, orientação, cores, danos visuais, pneus estourados, atualizações de ajuste, pinturas, saúde e placas personalizadas durante as sessões de jogo e recargas.
 
 ---
 
-## Configuration (`car_exit_logger.ini`)
+## Características
 
-The script reads its configuration settings from `cleo\car_exit_logger.ini`. Below are the configurable keys:
+- **Persistência de saída automática**: salva automaticamente o estado do veículo quando o jogador sai do veículo e para de se mover.
+- **Marcação de placas de veículos**: Marca automaticamente veículos salvos/estacionados com uma placa personalizada (por exemplo, `PARKED `, ` GARAGE` ) para identificar facilmente os veículos armazenados no jogo.
+- **Transmissão Dinâmica Baseada em Distância**: Aparece e desaparece veículos dentro de um raio configurável ao redor do jogador ( `streamRadius ` ) sem exceder os limites de memória ( ` maxStreamed` ).
+- **Atualização automática de estado**: detecta quando um veículo estacionado é movido ou danificado enquanto está parado, atualizando dinamicamente sua entrada no armazenamento em disco.
+- **Sistema de recuperação de veículos**: Quando o jogador entra novamente em um veículo estacionado persistentemente, seu registro é reivindicado e removido do disco para que ele se torne um veículo padrão do jogador novamente.
+- **Menu de gerenciamento F6 interativo**: GUI na tela para listar veículos estacionados, teletransportar-se para qualquer veículo, reparar, desbloquear ou limpar registros persistentes.
+- **Suporte para Hot-Reload (F7)**: Recarregue as configurações e retransmita todos os veículos estacionados instantaneamente no jogo, sem reiniciar.
+- **Cheat `PACKER ` integrado**: Digite ` PACKER` no teclado para gerar um caminhão utilitário Packer (modelo 443) posicionado 2 metros na frente de CJ.
+- **Zero listas de modelos codificados**: classifica dinamicamente os tipos de veículos (barcos, aeronaves, bicicletas, automóveis) por meio de opcodes de motor GTA SA nativos ( `IsThisModelABoat `, ` IsThisModelAHeli `, ` IsThisModelAPlane `, ` IsThisModelACar` ), suportando totalmente modelos de veículos modificados e complementares personalizados sem modificação de script.
 
-| Setting | Default | Description |
+---
+
+## Configuração ( `car_exit_logger.ini` )
+
+O script lê suas configurações de `cleo\car_exit_logger.ini`. Abaixo estão as chaves configuráveis:
+
+| Contexto | Padrão | Descrição |
 | :--- | :--- | :--- |
-| `MaxEntries` | `20` | Maximum number of persistent parked vehicles saved on disk simultaneously. |
-| `StreamRadius` | `150.0` | Maximum distance (in meters) around CJ within which persistent vehicles are spawned. |
-| `MaxStreamed` | `10` | Maximum number of persistent vehicles allowed to exist in game memory at once. |
-| `UnlockDoors` | `1` | Automatically unlocks vehicle doors upon spawn (`1` = enabled, `0` = locked). |
-| `SaveHealth` | `1` | Saves exact vehicle engine health (`1` = enabled, `0` = force 1000 HP). |
-| `SaveTires` | `1` | Saves popped tire states (`1` = enabled, `0` = standard intact tires). |
-| `TagLicensePlates` | `1` | Automatically tags stored vehicles with custom license plates (`1` = enabled, `0` = disabled). |
-| `CustomPlateText` | `PARKED` | License plate text applied to stored vehicles (max 8 characters, e.g. `PARKED`). |
-| `PauseDuringMissions` | `1` | Lifts (suspends) script operations while on a mission (`1` = enabled, `0` = disabled). |
-| `Tooltips` | `1` | Displays top-right HUD notification text boxes for actions (`1` = enabled, `0` = disabled). |
+| `MaxEntries` | `20` | Número máximo de veículos estacionados persistentemente salvos no disco simultaneamente. |
+| `StreamRadius` | `150.0` | Distância máxima (em metros) ao redor de CJ dentro da qual os veículos persistentes são gerados. |
+| `MaxStreamed` | `10` | Número máximo de veículos persistentes que podem existir na memória do jogo ao mesmo tempo. |
+| `UnlockDoors` | `1` | Desbloqueia automaticamente as portas do veículo ao aparecer ( `1 ` = ativado, `0` = bloqueado). |
+| `SaveHealth` | `1` | Salva a integridade exata do motor do veículo ( `1 ` = ativado, `0` = força 1000 HP). |
+| `SaveTires` | `1` | Salva estados de pneus estourados ( `1 ` = habilitado, `0` = pneus intactos padrão). |
+| `TagLicensePlates` | `1` | Marca automaticamente os veículos armazenados com placas personalizadas (`1 ` = ativado, `0` = desativado). |
+| `CustomPlateText` | `PARKED` | Texto da placa aplicado a veículos armazenados (máximo de 8 caracteres, por exemplo, `PARKED` ). |
+| `PauseDuringMissions` | `1` | Levanta (suspende) operações de script durante uma missão ( `1 ` = habilitado, `0` = desabilitado). |
+| `Tooltips` | `1` | Exibe caixas de texto de notificação do HUD no canto superior direito para ações ( `1 ` = ativado, `0` = desativado). |
 
 ---
 
-## Data Format (`vehicles.parked`)
+## Formato de dados ( `vehicles.parked` )
 
-Persistent entries are written to `cleo\vehicles.parked` using an ultra-minified pipe-delimited format:
+Entradas persistentes são gravadas em `cleo\vehicles.parked` usando um formato ultraminificado delimitado por barras verticais:
 
 ```text
 modelId|x,y,z|heading|primaryColor,secondaryColor,extraColor1,extraColor2|paintjob|health|tires|panels|doors|upgrades
 ```
 
-### Format Specification
-1. `modelId`: Vehicle model ID (e.g. `443` for Packer).
-2. `x,y,z`: Floating-point coordinates formatted to 2 decimal places.
-3. `heading`: 2D rotation angle in degrees formatted to 1 decimal place.
-4. `colors`: Comma-separated primary, secondary, and optional extra color IDs.
-5. `paintjob`: Paintjob index (`0`-`3`) or empty if standard paint.
-6. `health`: Engine health value (`251`-`1000`).
-7. `tires`: Comma-separated array of popped tire indices (`0`-`5`).
-8. `panels`: Comma-separated array of damaged panel states.
-9. `doors`: Comma-separated array of damaged door states.
-10. `upgrades`: Comma-separated array of installed tuning component IDs (`1000`-`1193`).
+### Especificação de formato
+1. `modelId `: ID do modelo do veículo (por exemplo, `443` para Packer).
+2. `x,y,z`: Coordenadas de ponto flutuante formatadas com 2 casas decimais.
+3. `heading`: Ângulo de rotação 2D em graus formatado com 1 casa decimal.
+4. `colors`: IDs de cores primárias, secundárias e opcionais separadas por vírgula.
+5. `paintjob `: Índice de pintura ( `0 ` - `3` ) ou vazio se for pintura padrão.
+6. `health `: Valor de integridade do motor ( `251 ` - `1000` ).
+7. `tires `: Matriz separada por vírgula de índices de pneus estourados ( `0 ` - `5` ).
+8. `panels`: Matriz separada por vírgula de estados de painel danificado.
+9. `doors`: Matriz separada por vírgula de estados de portas danificadas.
+10. `upgrades `: Matriz separada por vírgula de IDs de componentes de ajuste instalados ( `1000 ` - `1193` ).
 
 ---
 
-## System Architecture & Technical Flow
+## Arquitetura do sistema e fluxo técnico
 
 ```mermaid
 flowchart TD
-    A[Player Exits Vehicle] --> B{Vehicle Usable & Health > 250?}
-    B -- No --> C[Discard Handle]
-    B -- Yes --> D[Add to Pending Exit Queue]
-    D --> E{Speed < 0.05 m/s?}
-    E -- No --> D
-    E -- Yes --> F[saveCarExit Execution]
-    F --> G[Extract Pos, Heading, Colors, Mods, Damage]
-    G --> H[Write to cleo/vehicles.parked]
-    H --> I[Streamer Loop]
-    I --> K{Player within Stream Radius?}
-    K -- Yes --> L[spawnCarAt & Apply Attributes]
-    K -- No --> M[Despawn Vehicle Handle]
-    L --> N{Player Re-Enters Vehicle?}
-    N -- Yes --> O[tryClaimCar: Remove from Disk]
+ A[Player Exits Vehicle] --> B{Vehicle Usable & Health > 250?}
+ B -- No --> C[Discard Handle]
+ B -- Yes --> D[Add to Pending Exit Queue]
+ D --> E{Speed < 0.05 m/s?}
+ E -- No --> D
+ E -- Yes --> F[saveCarExit Execution]
+ F --> G[Extract Pos, Heading, Colors, Mods, Damage]
+ G --> H[Write to cleo/vehicles.parked]
+ H --> I[Streamer Loop]
+ I --> K{Player within Stream Radius?}
+ K -- Yes --> L[spawnCarAt & Apply Attributes]
+ K -- No --> M[Despawn Vehicle Handle]
+ L --> N{Player Re-Enters Vehicle?}
+ N -- Yes --> O[tryClaimCar: Remove from Disk]
 ```
 
 ---
 
-## Comprehensive Function Reference
+## Referência abrangente de funções
 
-Below is a detailed technical reference for all functions in `car_exit_logger[fs][mem].sa.js`:
+Abaixo está uma referência técnica detalhada para todas as funções em `car_exit_logger[fs][mem].sa.js`:
 
-### Log & Interface Utilities
+### Utilitários de registro e interface
 
 #### `log(msg)`
-Appends a formatted string timestamp and message to `cleo_redux.log` and standard output.
+Acrescenta um carimbo de data/hora de string formatado e uma mensagem a `cleo_redux.log` e à saída padrão.
 
 #### `showTextBox(str)`
-Renders a top-right HUD text notification box using native game text formatting.
+Renderiza uma caixa de notificação de texto do HUD no canto superior direito usando formatação de texto nativa do jogo.
 
 #### `drawBox(x, y, w, h, r, g, b, a)`
-Draws a 2D screen space rectangle for the F6 GUI menu using primitive graphics opcodes.
+Desenha um retângulo de espaço de tela 2D para o menu F6 GUI usando opcodes gráficos primitivos.
 
 #### `drawHeader(title)`
-Renders the top header banner and title text for the F6 menu UI.
+Renderiza o banner do cabeçalho superior e o texto do título para a IU do menu F6.
 
 #### `drawFooter(text)`
-Renders navigation instructions and key legends at the bottom of the F6 menu UI.
+Renderiza instruções de navegação e legendas principais na parte inferior da IU do menu F6.
 
 #### `drawMenuItem(idx, selectedIdx, label, valueText, isHeader)`
-Draws a single interactive row item in the F6 menu with selection highlight coloring.
+Desenha um único item de linha interativo no menu F6 com cores de destaque de seleção.
 
 #### `drawMenuBackground(itemCount)`
-Calculates layout dimensions and draws translucent background panels for the F6 menu.
+Calcula dimensões de layout e desenha painéis de fundo translúcidos para o menu F6.
 
 #### `drainKeys()`
-Flushes input buffers and waits briefly until key presses (e.g. F6, F7, Return, Space) are released, preventing key bleed between menus and gameplay.
+Libera os buffers de entrada e espera brevemente até que as teclas (por exemplo, F6, F7, Return, Espaço) sejam liberadas, evitando o vazamento de teclas entre os menus e o jogo.
 
 ---
 
-### Configuration & Storage I/O
+### E/S de configuração e armazenamento
 
 #### `loadConfig()`
-Reads `cleo\vehicles.ini` from disk, parses key-value pairs, and populates global configuration settings.
+Lê `cleo\vehicles.ini` do disco, analisa pares de valores-chave e preenche as configurações globais.
 
 #### `saveConfig()`
-Serializes active global configuration parameters back to `cleo\vehicles.ini`.
+Serializa os parâmetros de configuração global ativos de volta para `cleo\vehicles.ini`.
 
 #### `writeDisk(entries)`
-Writes the array of minified parked vehicle strings into `cleo\vehicles.parked` under the `[Vehicles]` INI header.
+Grava a matriz de strings reduzidas de veículos estacionados em `cleo\vehicles.parked ` sob o cabeçalho `[Vehicles]` INI.
 
 #### `readDisk()`
-Reads `cleo\vehicles.parked`, parses all `EntryX` keys, and returns an array of valid minified strings.
+Lê `cleo\vehicles.parked `, analisa todas as chaves ` EntryX` e retorna uma matriz de strings minificadas válidas.
 
 #### `parseIniLine(line)`
-Splits an INI line by the `=` delimiter and returns key and value strings.
+Divide uma linha INI pelo delimitador `=` e retorna strings de chave e valor.
 
 #### `formatIniLine(key, val)`
-Formats a key and value into a standardized `Key=Value` INI line string.
+Formata uma chave e um valor em uma string de linha `Key=Value` INI padronizada.
 
 #### `formatMinifiedEntry(d)`
-Constructs a single minified pipe-delimited entry string from a vehicle state object `d`.
+Constrói uma única string de entrada delimitada por barra vertical a partir de um objeto de estado de veículo `d`.
 
 #### `parseEntry(line)`
-Parses a minified pipe-delimited entry string into a structured JavaScript vehicle data object `d`.
+Analisa uma string de entrada delimitada por barra vertical em um objeto de dados de veículo JavaScript estruturado `d`.
 
 ---
 
-### Vehicle Classification & Entity Wrappers
+### Classificação de veículos e invólucros de entidades
 
 #### `isBoatModel(mid)`
-Queries the native game engine opcode `Car.IsThisModelABoat(mid)` to dynamically identify watercraft without static model lists.
+Consulta o opcode do mecanismo de jogo nativo `Car.IsThisModelABoat(mid)` para identificar dinamicamente embarcações sem listas de modelos estáticos.
 
 #### `isAircraftModel(mid)`
-Queries native engine opcodes `Car.IsThisModelAHeli(mid)` and `Car.IsThisModelAPlane(mid)` to dynamically identify helicopters and airplanes without static model lists.
+Consulta os códigos de operação do motor nativo `Car.IsThisModelAHeli(mid)` e ` Car.IsThisModelAPlane(mid)` para identificar dinamicamente helicópteros e aviões sem listas de modelos estáticos.
 
 #### `isAutomobileModel(mid)`
-Queries `Car.IsThisModelACar(mid)` to dynamically identify cars, trucks, and vans without static model lists.
+Consultas `Car.IsThisModelACar(mid)` para identificar dinamicamente carros, caminhões e vans sem listas de modelos estáticos.
 
 #### `isBikeModel(mid)`
-Evaluates native vehicle classification queries to identify motorcycles and bicycles without static model lists.
+Avalia consultas de classificação de veículos nativos para identificar motocicletas e bicicletas sem listas estáticas de modelos.
 
 #### `toCar(c)`
-Ensures a given input `c` (handle or object) is wrapped into a valid CLEO Redux `Car` object wrapper.
+Garante que uma determinada entrada `c ` (identificador ou objeto) seja agrupada em um wrapper de objeto CLEO Redux ` Car` válido.
 
 #### `getCarHandle(c)`
-Extracts the integer handle value from a `Car` object or handle reference.
+Extrai o valor inteiro do identificador de um objeto `Car` ou referência de identificador.
 
 #### `isCarValid(c)`
-Checks if the vehicle instance exists in game memory and is not a null pointer.
+Verifica se a instância do veículo existe na memória do jogo e não é um ponteiro nulo.
 
 #### `isCarDestroyed(c)`
-Returns `true` if the vehicle is blown up, on fire, or engine health is <= 250 HP.
+Retorna `true` se o veículo explodir, pegar fogo ou se a integridade do motor for <= 250 HP.
 
 #### `isCarUsable(c)`
-Verifies that the vehicle is valid and not destroyed.
+Verifica se o veículo é válido e não destruído.
 
 #### `getCarModelId(c)`
-Retrieves the GTA SA model ID (`400`-`611`) for the specified vehicle.
+Recupera o ID do modelo GTA SA ( `400 ` - `611` ) para o veículo especificado.
 
 #### `getCarPos(c)`
-Returns 3D spatial coordinates `{ x, y, z }` for the specified vehicle.
+Retorna coordenadas espaciais 3D `{ x, y, z }` para o veículo especificado.
 
 #### `getCarHdg(c)`
-Returns 2D z-rotation (heading angle in degrees) for the specified vehicle.
+Retorna a rotação z 2D (ângulo de direção em graus) para o veículo especificado.
 
 #### `getCarHealth(c)`
-Retrieves current engine health points (`0`-`1000`).
+Recupera os pontos atuais de integridade do motor ( `0 ` - `1000` ).
 
 #### `setCarHealth(c, hp)`
-Sets engine health points for the specified vehicle instance.
+Define pontos de integridade do motor para a instância de veículo especificada.
 
 #### `getCarColors(c)`
-Retrieves primary (`c1`) and secondary (`c2`) color IDs.
+Recupera IDs de cores primárias ( `c1 ` ) e secundárias ( ` c2` ).
 
 #### `setCarColors(c, c1, c2)`
-Applies primary and secondary color IDs to a vehicle.
+Aplica IDs de cores primárias e secundárias a um veículo.
 
 #### `getCarExtraColors(c)`
-Retrieves tertiary (`c3`) and quaternary (`c4`) extra color IDs.
+Recupera IDs de cores extras terciárias ( `c3 ` ) e quaternárias ( ` c4` ).
 
 #### `setCarExtraColors(c, c3, c4)`
-Applies extra color IDs to a vehicle instance.
+Aplica IDs de cores extras a uma instância de veículo.
 
 #### `getCarPaintjob(c)`
-Retrieves active paintjob index (`0`-`3`) or `-1` if none applied.
+Recupera o índice de pintura ativo ( `0 ` - `3 ` ) ou `-1` se nenhum for aplicado.
 
 #### `setCarPaintjob(c, pj)`
-Applies a paintjob texture index to a vehicle.
+Aplica um índice de textura de pintura a um veículo.
 
 #### `getCarMods(c, modelId)`
-Queries vehicle tuning component slots and returns an array of installed mod model IDs (`1000`-`1193`).
+Consulta slots de componentes de ajuste de veículos e retorna uma matriz de IDs de modelos de mod instalados ( `1000 ` - `1193` ).
 
 #### `probeAndCacheTunability(c, modelId)`
-Pre-loads and verifies tuning component compatibility for a vehicle model upon entry.
+Pré-carrega e verifica a compatibilidade dos componentes de ajuste para um modelo de veículo na entrada.
 
 #### `getCarPoppedTires(c)`
-Inspects wheel statuses and returns an array of popped tire indices (`0`-`5`).
+Inspeciona o status das rodas e retorna uma série de índices de pneus estourados ( `0 ` - `5` ).
 
 #### `setCarPoppedTires(c, tires)`
-Applies popped states to specified tire indices on a vehicle.
+Aplica estados popped a índices de pneus especificados em um veículo.
 
 #### `getCarDamage(c)`
-Inspects visual damage structures and returns arrays of damaged panel and door states.
+Inspeciona estruturas com danos visuais e retorna conjuntos de painéis e portas danificados.
 
 #### `applyStoredDamage(c, panels, doors)`
-Applies panel and door deformation damage states to a newly spawned vehicle.
+Aplica estados de dano por deformação de painel e porta a um veículo recém-gerado.
 
 #### `getCarSpd(c)`
-Calculates magnitude of 3D velocity vectors to determine movement speed in m/s.
+Calcula a magnitude dos vetores de velocidade 3D para determinar a velocidade de movimento em m/s.
 
 #### `getVehicleName(modelId)`
-Converts vehicle model IDs to human-readable GXT text names (e.g. `443` -> `"Packer"`).
+Converte IDs de modelo de veículo em nomes de texto GXT legíveis por humanos (por exemplo, `443 ` -> `"Packer"` ).
 
 ---
 
-### Streamer & Spawn Engine
+### Streamer e mecanismo de geração
 
 #### `spawnCarAt(modelId, x, y, z)`
-Loads the vehicle model into memory synchronously (`loadModelSync`), creates the vehicle entity without height safety offsets (`setCoordinatesNoOffset`), marks the model as no longer needed, and returns the vehicle handle.
+Carrega o modelo do veículo na memória de forma síncrona ( `loadModelSync ` ), cria a entidade veículo sem deslocamentos de segurança de altura ( ` setCoordinatesNoOffset` ), marca o modelo como não mais necessário e retorna a alça do veículo.
 
 #### `loadModelSync(id)`
-Requests a model ID into streaming memory and executes `LoadAllModelsNow` to guarantee immediate availability.
+Solicita um ID de modelo na memória de streaming e executa `LoadAllModelsNow` para garantir disponibilidade imediata.
 
 #### `deleteCarHandle(c)`
-Deletes a vehicle entity safely from game memory.
+Exclui uma entidade de veículo com segurança da memória do jogo.
 
 #### `clearNearbyNonTracked(x, y, z, r, playerCar)`
-Searches a sphere of radius `r` (2.0 meters) around spawn coordinates and despawns non-tracked ambient vehicles to prevent overlapping collisions.
+Pesquisa uma esfera de raio `r` (2,0 metros) em torno das coordenadas de surgimento e desaparece veículos ambientais não rastreados para evitar colisões sobrepostas.
 
 #### `teleportTo(d)`
-Teleports CJ and CJ's active vehicle directly to the coordinates of a persistent parked vehicle.
+Teleporta CJ e o veículo ativo de CJ diretamente para as coordenadas de um veículo estacionado persistentemente.
 
 #### `getUniqueKey(d)`
-Generates a unique string key (`modelId_x_y_z`) to identify persistent vehicles in active memory tracking tables.
+Gera uma chave de string exclusiva ( `modelId_x_y_z` ) para identificar veículos persistentes em tabelas de rastreamento de memória ativa.
 
 #### `runStreamer(char)`
-Main streaming loop. Iterates through all persistent disk records, calculates distance squared relative to player coordinates, spawns missing entries within `streamRadius`, and despawns entries outside `streamRadius`.
+Loop de streaming principal. Itera através de todos os registros do disco persistente, calcula a distância ao quadrado em relação às coordenadas do jogador, gera entradas ausentes dentro de `streamRadius ` e desaparece entradas fora de ` streamRadius`.
 
 #### `updateParkedCarStateIfNeeded(h, d, i, entries)`
-Checks stationary streamed vehicles against their stored coordinates. If a parked vehicle is moved >= 0.5m or turned >= 5.0 degrees, it updates its record in `vehicles.parked`.
+Verifica os veículos estacionários transmitidos em relação às suas coordenadas armazenadas. Se um veículo estacionado for movido >= 0,5 m ou girado >= 5,0 graus, ele atualizará seu registro em `vehicles.parked`.
 
 #### `gatherAndUpdateAllOnStart()`
-Scans existing parked vehicle entries on script startup/reload and verifies structural integrity.
+Verifica entradas de veículos estacionados existentes na inicialização/recarga do script e verifica a integridade estrutural.
 
 ---
 
-### Event & Exit Tracking Engine
+### Mecanismo de rastreamento de eventos e saídas
 
 #### `tryClaimCar(car, char)`
-Checks if player has entered a persistent parked vehicle. If matched, removes the entry from `vehicles.parked` and hands ownership back to the player.
+Verifica se o jogador entrou em um veículo estacionado persistentemente. Se correspondido, remove a entrada de `vehicles.parked` e devolve a propriedade ao jogador.
 
 #### `runPending(char)`
-Monitors vehicles queued after player exit. Once vehicle speed drops below `0.05 m/s`, triggers `saveCarExit`.
+Monitora os veículos na fila após a saída do jogador. Quando a velocidade do veículo cair abaixo de `0.05 m/s `, aciona ` saveCarExit`.
 
 #### `saveCarExit(car)`
-Extracts full state from an exited vehicle, formats a minified entry line, appends to `vehicles.parked`, updates cache, and adds handle to active streamer tracking.
+Extrai o estado completo de um veículo que saiu, formata uma linha de entrada reduzida, anexa a `vehicles.parked`, atualiza o cache e adiciona identificador ao rastreamento do streamer ativo.
 
 #### `checkCheatCodes(player, char)`
-Monitors user keyboard input using `Pad.TestCheat("PACKER")`. Spawns a Packer truck (model 443) 6.0 meters in front of CJ (placing its bumper 2 meters away).
+Monitora a entrada do teclado do usuário usando `Pad.TestCheat("PACKER")`. Gera um caminhão Packer (modelo 443) 6,0 metros à frente de CJ (colocando seu para-choque a 2 metros de distância).
 
 #### `runMenu(player, char)`
-Executes the interactive F6 GUI management menu loop, providing options to list, teleport to, repair, unlock, or purge parked vehicle entries.
+Executa o loop interativo do menu de gerenciamento da GUI F6, fornecendo opções para listar, teletransportar, reparar, desbloquear ou limpar entradas de veículos estacionados.
 
 ---
 
-## License
+## Licença
 
-Distributed under the MIT License. Free for modification and distribution in GTA San Andreas modding projects.
+Distribuído sob a licença MIT. Gratuito para modificação e distribuição em projetos de modding do GTA San Andreas.
